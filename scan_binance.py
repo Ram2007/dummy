@@ -1,15 +1,32 @@
 import os
 import requests
+from urllib.parse import quote
 from datetime import datetime, timezone
 
-SPOT_BASE = os.getenv("BINANCE_SPOT_BASE", "https://data-api.binance.vision")
-FUTURES_BASE = os.getenv("BINANCE_FUTURES_BASE", "https://data-api.binance.vision")
+SPOT_BASE = os.getenv("BINANCE_SPOT_BASE", "https://data-api.binance.vision").rstrip("/")
+FUTURES_BASE = os.getenv("BINANCE_FUTURES_BASE", "https://fapi.binance.com").rstrip("/")
+
+HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 def fetch_json(url):
-    resp = requests.get(url, timeout=30)
-    resp.raise_for_status()
-    return resp.json()
-
+    """Fetch JSON directly; if geo-blocked (451), try public relay fallbacks."""
+    attempts = [
+        url,
+        f"https://api.allorigins.win/raw?url={quote(url, safe='')}",
+        f"https://corsproxy.io/?{quote(url, safe='')}",
+    ]
+    last_err = None
+    for target in attempts:
+        try:
+            resp = requests.get(target, headers=HEADERS, timeout=45)
+            if resp.status_code == 451:
+                raise requests.exceptions.HTTPError("451 Geo-blocked")
+            resp.raise_for_status()
+            return resp.json()
+        except Exception as e:
+            print(f"Attempt failed for {target}: {e}")
+            last_err = e
+    raise RuntimeError(f"All fetch attempts failed for {url}: {last_err}")
 
 def main():
     # 1. Fetch all spot 24h tickers
