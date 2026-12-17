@@ -2,8 +2,8 @@ import os
 import requests
 from datetime import datetime, timezone
 
-SPOT_BASE = os.getenv("BINANCE_SPOT_BASE", "https://api.binance.com")
-FUTURES_BASE = os.getenv("BINANCE_FUTURES_BASE", "https://fapi.binance.com")
+SPOT_BASE = os.getenv("BINANCE_SPOT_BASE", "https://data-api.binance.vision")
+FUTURES_BASE = os.getenv("BINANCE_FUTURES_BASE", "https://data-api.binance.vision")
 
 def fetch_json(url):
     resp = requests.get(url, timeout=30)
