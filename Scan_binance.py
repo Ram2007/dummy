@@ -10,6 +10,7 @@ def fetch_json(url):
     resp.raise_for_status()
     return resp.json()
 
+
 def main():
     # 1. Fetch all spot 24h tickers
     tickers = fetch_json(f"{SPOT_BASE}/api/v3/ticker/24hr")
