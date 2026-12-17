@@ -1,9 +1,12 @@
-name: Binance Volume & Futures Scanner
+name: Binance Spot Volume Scanner
 
 on:
   schedule:
     - cron: '0 0 * * *'   # daily at 00:00 UTC
-  workflow_dispatch:       # allows manual trigger
+  workflow_dispatch:       # manual run button
+
+permissions:
+  contents: write
 
 jobs:
   scan:
@@ -24,8 +27,23 @@ jobs:
       - name: Run scanner
         env:
           BINANCE_SPOT_BASE: https://data-api.binance.vision
-          BINANCE_FUTURES_BASE: https://fapi.binance.com
         run: python scan_binance.py
 
       - name: Publish results to job summary
         run: cat results.md >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: binance-spot-scan
+          path: |
+            results.md
+            results.csv
+
+      - name: Commit results back to repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results.md results.csv
+          git commit -m "Update Binance spot scan [skip ci]" || echo "No changes to commit"
+          git push
