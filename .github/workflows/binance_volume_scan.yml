@@ -1,0 +1,31 @@
+name: Binance Volume & Futures Scanner
+
+on:
+  schedule:
+    - cron: '0 0 * * *'   # daily at 00:00 UTC
+  workflow_dispatch:       # allows manual trigger
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run scanner
+        env:
+          BINANCE_SPOT_BASE: https://api.binance.com
+          BINANCE_FUTURES_BASE: https://fapi.binance.com
+        run: python scan_binance.py
+
+      - name: Publish results to job summary
+        run: cat results.md >> $GITHUB_STEP_SUMMARY
