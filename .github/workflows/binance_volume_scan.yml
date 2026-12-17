@@ -23,7 +23,7 @@ jobs:
 
       - name: Run scanner
         env:
-          BINANCE_SPOT_BASE: https://api.binance.com
+          BINANCE_SPOT_BASE: https://data-api.binance.vision
           BINANCE_FUTURES_BASE: https://fapi.binance.com
         run: python scan_binance.py
 
